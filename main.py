@@ -1,25 +1,28 @@
 # mpiexec -n 4 python -u main.py
-from itertools import chain
+from random import random
 
 import networkx as nx
 import statistics
 import time
+import heapq
 from mpi4py import MPI
 
 with open('output/Results', 'w') as f:
     f.write('output.\n')
+with open('output/ClosnessCentrality', 'w') as f:
+    f.write('output.\n')
 
-def write_to_file(string):
-    with open('output/Results', 'a') as f:
+def write_to_file(string,location):
+    with open('output/'+ location, 'a') as f:
         f.write(string + '\n')
-    print("wrote to file: "+ string)
+    print("wrote to file "+location+":" + string)
 
-def get_top_nodes(nodes, top):
-    sorted_items = sorted(nodes,reverse=True)
-    return sorted_items[:5]
+def get_top_nodes(dictionary, top):
+    return heapq.nlargest(top, dictionary, key=lambda x: x[1])
 
 def dijkstra(graph, start):
-    return 1
+
+    return [start,random()]
 
 
 
@@ -27,17 +30,20 @@ comm = MPI.COMM_WORLD
 size = comm.Get_size()
 rank = comm.Get_rank()
 
-#set to comment when ready to run the main data
+#keep track of processors start time
+startWatch = time.perf_counter()
+
+#extract dataset for every processor
 source = 'dummy_file_for_testing'
 
 #convert to directed network
 socialMedia_combined = nx.read_edgelist(source, create_using=nx.DiGraph(), nodetype=int)
 
-#extract dataset for every processor
 
+#each processor has an array that carries all the calculations gathered
 workDone = []
+
 #check if we are running the program with multiple processors
-startWatch = time.perf_counter()
 if size > 1:
     #PARALLEL CODE--------------------------------------------------------------------------------------------
     print("rank" + str(rank) + " start")
@@ -54,7 +60,7 @@ if size > 1:
             #pop graph nodes to other processors as a way to distribute work
             nodeSource = masterStack.pop()
 
-            #find a destination for send call
+            #find a destination for send call from workers sending READY signal
             readyProcessor = comm.recv(source=MPI.ANY_SOURCE, tag=10, status=statusMPI)
             sourceNum = statusMPI.Get_source()
 
@@ -62,14 +68,10 @@ if size > 1:
             comm.ssend(nodeSource, dest=sourceNum, tag=11)
             print("master rank sent " + str(nodeSource) +" to " + str(sourceNum))
 
-        #request workers to retire
+        #request workers to retire(stop searching for work in this case)
         for p in range(size):
             if p > 0:
                 comm.ssend("end", dest=p, tag=11)
-
-
-
-
 
     else:
         # WORKER RANK------------------------------------------------------------------------------------------
@@ -77,12 +79,13 @@ if size > 1:
         workerData = 0
         #looping until the program assignment from the master ends
         while workerData != "end":
-            #notify master processor that processor is looking for work
+            #notify master processor that this processor is looking for work
             sendWorkRequest = comm.send("READY", dest=0, tag=10)
             workerData = comm.recv(source=0, tag=11)
             print("worker rank " + str(rank) + " received " + str(workerData))
 
             if workerData != "end":
+                #run Dijkstra to find closeness centrality
                 workDone.append(dijkstra(socialMedia_combined, workerData))
 
 
@@ -97,34 +100,50 @@ if size > 1:
     # gather all data
     workBasket = comm.gather(workDone, root=0)
 
-    #report statistics for workers
+    # WORKER RANK------------------------------------------------------------------------------------------------
     if rank != 0:
+        # report statistics for workers
         totalTime = time.perf_counter() - startWatch
         processorReport = f"worker rank {rank}  retired with {len(workDone)} nodes processed in {totalTime} seconds"
+
+        #gather to master processor
         processorReports = comm.gather(processorReport, root=0)
 
+    #MASTER RANK-------------------------------------------------------------------------------------------------
     elif rank == 0:
         #send processor stats to results file
         processorReports = comm.gather(processorReport, root=0)
         for r in processorReports:
-            write_to_file(r)
+            write_to_file(r,'Results')
 
-        # process all centrality data with master rank
-        workingArray = list(chain.from_iterable(workBasket))
-        result = 0
+        # clean up workBasket data
+        averageArray = []
+        rankingArray = []
+        for pResult in workBasket:
+            for nodeCent in pResult:
+                write_to_file(f"node {nodeCent[0]} centrality {nodeCent[1]}",'ClosnessCentrality')
+                averageArray.append(nodeCent[1])
+                rankingArray.append([nodeCent[0],nodeCent[1]])
 
-        #find mean
-        mean_value = statistics.mean(workingArray)
-        write_to_file("Master rank found the mean is " + str(mean_value))
+        #find average centrality value
+        mean_value = statistics.mean(averageArray)
+        # adds space int txt file for formatting
+        write_to_file('','Results')
+        write_to_file("Master rank found the average centrality is " + str(mean_value),'Results')
 
         # find top 5 values
-        write_to_file("top 5 values are:")
-        top_five_nodes = get_top_nodes(workingArray, 5)
+        write_to_file("top 5 values are:",'Results')
+        top_five_nodes = get_top_nodes(rankingArray, 5)
+        index = 0
         for i in top_five_nodes:
-            write_to_file(str(i))
+            index += 1
+            write_to_file(f"{index}) node {i[0]} centrality {i[1]}",'Results')
+
+        #adds space int txt file for formatting
+        write_to_file('', 'Results')
 
         #total stats
         totalTime = time.perf_counter() - startWatch
-        write_to_file(str(len(workingArray))+ " total nodes processed in " + str(totalTime)+ " seconds")
-        write_to_file("within the dataset of " + str(len(list(socialMedia_combined.nodes()))) + " nodes")
+        write_to_file(str(len(averageArray)) + " total nodes processed in " + str(totalTime) + " seconds",'Results')
+        write_to_file("within the dataset of " + str(len(list(socialMedia_combined.nodes()))) + " nodes",'Results')
 # mpiexec -n 4 python -u main.py

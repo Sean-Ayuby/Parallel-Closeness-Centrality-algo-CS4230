@@ -1,50 +1,16 @@
 output.
 
-worker rank 1  retired with 6 nodes processed in 0.021607799921184778 seconds
-worker rank 2  retired with 5 nodes processed in 0.013086199993267655 seconds
-worker rank 3  retired with 5 nodes processed in 0.01476119994185865 seconds
-worker rank 4  retired with 5 nodes processed in 0.016039999900385737 seconds
-worker rank 5  retired with 5 nodes processed in 0.015084299957379699 seconds
-worker rank 6  retired with 5 nodes processed in 0.018091399921104312 seconds
-worker rank 7  retired with 5 nodes processed in 0.01572389993816614 seconds
-worker rank 8  retired with 5 nodes processed in 0.07817190000787377 seconds
-worker rank 9  retired with 6 nodes processed in 0.022145200055092573 seconds
-worker rank 10  retired with 5 nodes processed in 0.016697599785402417 seconds
-worker rank 11  retired with 5 nodes processed in 0.017004899913445115 seconds
-worker rank 12  retired with 5 nodes processed in 0.018766099819913507 seconds
-worker rank 13  retired with 6 nodes processed in 0.021259400062263012 seconds
-worker rank 14  retired with 5 nodes processed in 0.015095099806785583 seconds
-worker rank 15  retired with 5 nodes processed in 0.013744799885898829 seconds
-worker rank 16  retired with 6 nodes processed in 0.09012500010430813 seconds
-worker rank 17  retired with 6 nodes processed in 0.02577399997971952 seconds
-worker rank 18  retired with 5 nodes processed in 0.020746199879795313 seconds
-worker rank 19  retired with 5 nodes processed in 0.01588030019775033 seconds
-worker rank 20  retired with 6 nodes processed in 0.08088090014643967 seconds
-worker rank 21  retired with 5 nodes processed in 0.013710899977013469 seconds
-worker rank 22  retired with 5 nodes processed in 0.02016879990696907 seconds
-worker rank 23  retired with 5 nodes processed in 0.020352800143882632 seconds
-worker rank 24  retired with 5 nodes processed in 0.07787430007010698 seconds
-worker rank 25  retired with 6 nodes processed in 0.021924400003626943 seconds
-worker rank 26  retired with 6 nodes processed in 0.023151300149038434 seconds
-worker rank 27  retired with 5 nodes processed in 0.016668400028720498 seconds
-worker rank 28  retired with 6 nodes processed in 0.08763660001568496 seconds
-worker rank 29  retired with 5 nodes processed in 0.019987199921160936 seconds
-worker rank 30  retired with 6 nodes processed in 0.037402299931272864 seconds
-worker rank 31  retired with 5 nodes processed in 0.021912600146606565 seconds
-worker rank 32  retired with 6 nodes processed in 0.08649950008839369 seconds
-worker rank 33  retired with 5 nodes processed in 0.016347500029951334 seconds
-worker rank 34  retired with 6 nodes processed in 0.02609830000437796 seconds
-worker rank 35  retired with 6 nodes processed in 0.02891360013745725 seconds
-worker rank 36  retired with 6 nodes processed in 0.0894885000307113 seconds
-worker rank 37  retired with 6 nodes processed in 0.02637390000745654 seconds
-worker rank 38  retired with 6 nodes processed in 0.03153629996813834 seconds
-worker rank 39  retired with 6 nodes processed in 0.03007530001923442 seconds
-Master rank found the mean is 1
+worker rank 1  retired with 68 nodes processed in 0.012926300056278706 seconds
+worker rank 2  retired with 65 nodes processed in 0.01349729998037219 seconds
+worker rank 3  retired with 79 nodes processed in 0.012947499984875321 seconds
+
+Master rank found the average centrality is 0.5480997967373888
 top 5 values are:
-1
-1
-1
-1
-1
-212 total nodes processed in 0.09597999998368323 seconds
+1) node 15023872 centrality 0.9892787617544273
+2) node 260705759 centrality 0.9786750890435805
+3) node 225444667 centrality 0.9735835561899314
+4) node 120599128 centrality 0.9728775957657632
+5) node 451250774 centrality 0.9713001321584374
+
+212 total nodes processed in 0.05599839985370636 seconds
 within the dataset of 212 nodes

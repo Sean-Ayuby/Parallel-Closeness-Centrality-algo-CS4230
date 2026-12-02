@@ -34,19 +34,11 @@ Run from the repository root.
 
 ## Run (parallel)
 
-**Windows:**
-
-```powershell
-mpiexec -n 4 python -u main.py
 ```
-
-**macOS:**
-
-```bash
 mpiexec -n 4 python -u main.py
 ```
 
 ## Output
 
-- `output/ClosnessCentrality` - centrality value for each processed node
+- `output/ClosenessCentrality` - centrality value for each processed node
 - `output/Results` - worker statistics, average, top 5 nodes, and runtime

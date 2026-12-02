@@ -1,6 +1,6 @@
 # mpiexec -n 4 python -u main.py
 from random import random
-
+import math
 import networkx as nx
 import statistics
 import time
@@ -9,7 +9,7 @@ from mpi4py import MPI
 
 with open('output/Results', 'w') as f:
     f.write('output.\n')
-with open('output/ClosnessCentrality', 'w') as f:
+with open('output/ClosenessCentrality', 'w') as f:
     f.write('output.\n')
 
 def write_to_file(string,location):
@@ -22,6 +22,29 @@ def get_top_nodes(dictionary, top):
 
 def dijkstra(graph, start):
 
+    # Initialize distances and priority queue
+    distances = {node: float('inf') for node in graph.nodes()}
+    distances[start] = 0    # The starting node has a distance of 0 from itself
+    priority_queue = [(0, start)]
+
+    # While there are nodes to process, pop the node with the smallest distance
+    while priority_queue:
+
+        # Pop the node with the smallest distance from the priority queue
+        current_distance, current_node = heapq.heappop(priority_queue)
+
+        # If the popped distance is greater than the recorded distance, skip processing this node
+        if current_distance > distances[current_node]:
+            continue
+
+        # Else, for each neighbor of the current node, calculate the distance
+        # and update the priority queue if it's smaller than the recorded distance
+        for neighbor in graph.neighbors(current_node):
+            distance = current_distance + graph[current_node][neighbor].get('weight', 1)
+            if distance < distances[neighbor]:
+                distances[neighbor] = distance
+                heapq.heappush(priority_queue, (distance, neighbor))
+    
     return [start,random()]
 
 
@@ -85,7 +108,7 @@ if size > 1:
             print("worker rank " + str(rank) + " received " + str(workerData))
 
             if workerData != "end":
-                #run Dijkstra to find closeness centrality
+                #run Dijkstra to find Closeeness centrality
                 workDone.append(dijkstra(socialMedia_combined, workerData))
 
 
@@ -121,7 +144,7 @@ if size > 1:
         rankingArray = []
         for pResult in workBasket:
             for nodeCent in pResult:
-                write_to_file(f"node {nodeCent[0]} centrality {nodeCent[1]}",'ClosnessCentrality')
+                write_to_file(f"node {nodeCent[0]} centrality {nodeCent[1]}",'ClosenessCentrality')
                 averageArray.append(nodeCent[1])
                 rankingArray.append([nodeCent[0],nodeCent[1]])
 

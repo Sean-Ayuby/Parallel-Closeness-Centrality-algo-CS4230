@@ -37,6 +37,7 @@ Run from the repository root.
 ```
 mpiexec -n 4 python -u main.py
 ```
+(The number after -n is the number of processors you want to use.)
 
 ## Output
 

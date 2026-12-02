@@ -44,8 +44,28 @@ def dijkstra(graph, start):
             if distance < distances[neighbor]:
                 distances[neighbor] = distance
                 heapq.heappush(priority_queue, (distance, neighbor))
-    
-    return [start,random()]
+
+    # Only calculate closeness centrality for reachable nodes (excluding the start node)
+    reachable = [
+        distance
+        for node, distance in distances.items()
+        if node != start and distance != math.inf
+    ]
+
+    if not reachable:
+        return [start, 0.0]
+
+    total_distance = sum(reachable)
+    reachable_count = len(reachable) + 1
+    node_count = len(graph)
+
+    # Calculate normalized closeness centrality
+    centrality = (
+        (reachable_count - 1) ** 2
+        / ((node_count - 1) * total_distance)
+    )
+
+    return [start, centrality]
 
 
 

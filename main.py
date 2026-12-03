@@ -274,13 +274,14 @@ else:
     masterStack = list(socialMedia_combined.nodes())
     while masterStack:
         workDone.append(dijkstra(socialMedia_combined, masterStack.pop()))
-        averageValue = 0
-        rankingArray = []
-        for nodeCent in workDone:
-            write_to_file(f"node {nodeCent[0]} centrality {nodeCent[1]}", nodeCentralityFile)
-            averageValue += nodeCent[1]
-            rankingArray.append([nodeCent[0], nodeCent[1]])
-            timePoints.append(report_progress(totalNodes - len(masterStack), totalNodes, resultFile))
+        timePoints.append(report_progress(totalNodes - len(masterStack), totalNodes, resultFile))
+    averageValue = 0
+    rankingArray = []
+    for nodeCent in workDone:
+        write_to_file(f"node {nodeCent[0]} centrality {nodeCent[1]}", nodeCentralityFile)
+        averageValue += nodeCent[1]
+        rankingArray.append([nodeCent[0], nodeCent[1]])
+
     write_to_file("non parallel code ", resultFile)
     #find average cent
     averageValue = averageValue/totalNodes
